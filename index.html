@@ -166,7 +166,7 @@ footer{font-size:13px;color:var(--mut)}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}
 .glab{font-size:12px;font-weight:600;color:var(--mut);margin:4px 4px -8px}
 .grab::before{content:'';position:absolute;inset:-16px -60px}
-.grab{position:relative;touch-action:none;width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.grab{position:relative;align-self:center;touch-action:none;width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h3{margin:0;font:700 20px Outfit,sans-serif}
 .cancel{background:none;border:0;color:var(--mut);font-size:15px;min-height:40px;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--card)}
@@ -175,6 +175,7 @@ footer{font-size:13px;color:var(--mut)}
 .fl{background:var(--card);border-radius:14px}.fl .f:first-child{border-top:0}
 .step{display:flex;align-items:center;gap:4px}.step button{width:40px;height:36px;border:0;border-radius:8px;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}.step b{width:30px;text-align:center}
 .sum{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+#fBuy{display:flex;flex-direction:column}#fBuy .go{margin-top:auto}
 .sheet .go{min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
 </style>
 <div class="sbg" id="shHist"><div class="sheet" role="dialog" aria-label="Storico cambi">
@@ -357,7 +358,7 @@ function render(){
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
-const VER='12 dic · 11';
+const VER='12 dic · 12';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
@@ -462,7 +463,7 @@ for(const sh of document.querySelectorAll('.sheet')){let y0=null,dy=0;
   sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.style.transition='transform .2s ease';if(dy>90){sh.style.transform='translateY(100%)';setTimeout(()=>{closeSh();sh.style.transition='';sh.style.transform=''},180)}else sh.style.transform=''});}
 $('bAdd').onclick=()=>{
   const ps=prods();$('bProdSel').innerHTML=ps.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__new">Un altro modello…</option>';
-  qty=1;$('qVal').textContent='1';$('bPrice').value='';$('bShip').value='';$('bProd').value='';$('bDate').value=today();setKind('Lenti');openSh('shBuy')};
+  qty=1;$('qVal').textContent='1';$('bPrice').value='';$('bShip').value='';$('bProd').value='';$('bDate').value=today();$('fBuy').style.minHeight='';setKind('Lenti');openSh('shBuy');requestAnimationFrame(()=>{$('fBuy').style.minHeight=$('fBuy').offsetHeight+'px'})};
 $('bProdSel').onchange=()=>{$('newProdRow').hidden=$('bProdSel').value!=='__new';if(!$('newProdRow').hidden)$('bProd').focus()};
 $('qMinus').onclick=()=>{qty=Math.max(1,qty-1);$('qVal').textContent=qty;bSum()};
 $('qPlus').onclick=()=>{qty=Math.min(20,qty+1);$('qVal').textContent=qty;bSum()};
