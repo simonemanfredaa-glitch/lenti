@@ -85,9 +85,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <style>
 .shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .boxes{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 8px}
-.box{display:grid;gap:5px}.box span{font-size:11px;color:var(--mut)}
-.caps{display:flex;gap:5px}.caps i{width:44px;height:26px;border-radius:13px;background:var(--pale)}
-.caps i.used{background:transparent;border:1.5px dashed var(--line)}.caps i.cur{background:var(--sea)}
+.box{display:flex;gap:6px;padding:7px;border-radius:20px;background:var(--pale)}
+.caps{display:contents}.caps i{width:42px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(10,111,140,.25)}
+.caps i.used{background:transparent;box-shadow:none;border:1.5px dashed rgba(10,111,140,.35)}.caps i.cur{background:var(--sea);box-shadow:none}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .kpi{background:var(--card);border-radius:12px;padding:10px 12px}
 .kpi .num{font-size:clamp(18px,5vw,22px);font-weight:700;line-height:1.15;white-space:nowrap}
@@ -95,9 +95,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .cmp{margin:12px 0 0;font-size:15px}
 </style>
 <section class="band"><div class="wrap">
-  <div class="shead"><h2>Scorte</h2><span class="small mut" id="stockS"></span></div>
+  <h2>Scorte</h2><p class="small mut" id="stockS" style="margin:4px 0 0"></p>
   <div class="boxes" id="boxes"></div>
-  <p class="small mut" id="capsL" style="margin:0">Ogni capsula è una coppia: tratteggio = usata, piena = in uso, chiara = da aprire.</p>
 </div></section>
 
 <style>
@@ -313,12 +312,13 @@ function render(){
   for(let b=0;b*per<tot&&b<12;b++){
     const s0=b*per;if(s0+per<=used-1)continue;
     let caps='';for(let j=0;j<per&&s0+j<tot;j++){const i=s0+j;caps+=`<i class="${i<used-1?'used':i===used-1?'cur':''}"></i>`}
-    bx+=`<div class="box"><span>${s0<used?'Confezione aperta':'Confezione nuova'}</span><div class="caps">${caps}</div></div>`;
+    bx+=`<div class="box"><div class="caps">${caps}</div></div>`;
   }
   $('boxes').innerHTML=bx||`<div class="empty" style="width:100%">Registra un acquisto con «+ Aggiungi» per vedere le scorte.</div>`;
-  $('capsL').hidden=!bx;
-  if(tot){const days=Math.max(0,Math.round(Math.max(left-1,0)*(k.avg||I.durata)));const end=addD(t,days);
-    $('stockS').textContent=left<=1?'ultima coppia: riordina':`${(left-1).toLocaleString('it-IT')} coppie da aprire · fino a circa ${parse(end).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}`}
+  if(tot){const chiuse=Math.max(0,Math.floor(left+1e-9)),dur=k.avg||I.durata;
+    const end=k.cur?addD(k.cur.data,Math.round(dur*(chiuse+1))):addD(t,Math.round(dur*chiuse));
+    const fino=parse(end).toLocaleDateString('it-IT',{day:'numeric',month:'long'});
+    $('stockS').textContent=chiuse===0?'Nessuna coppia nuova: è ora di riordinare':`${chiuse} ${chiuse===1?'coppia nuova':'coppie nuove'} · ti bastano fino al ${fino} circa`}
   else $('stockS').textContent='';
 
   const perDay=k.cpp&&k.span?(k.cpp/(k.avg||I.durata))+k.extraSpend/k.span:null;
@@ -344,7 +344,7 @@ function render(){
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
-const VER='12 dic · 7';
+const VER='12 dic · 8';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
