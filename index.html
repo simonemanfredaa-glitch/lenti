@@ -376,7 +376,7 @@ function closeSh(){for(const x of document.querySelectorAll('.sbg'))x.classList.
 for(const x of document.querySelectorAll('.sbg'))x.addEventListener('click',e=>{if(e.target===x||e.target.closest('[data-close]'))closeSh()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSh()});
 
-function runShortcut(date){if(!cfg.shortcut)return;const u='shortcuts://run-shortcut?name='+encodeURIComponent(cfg.kname)+'&input=text&text='+encodeURIComponent(date+' '+S.imp.ora);setTimeout(()=>{location.href=u},900)}
+function runShortcut(date){if(!cfg.shortcut)return;const u='shortcuts://run-shortcut?name='+encodeURIComponent(cfg.kname)+'&input=text&text='+encodeURIComponent(date.split('-').reverse().join('/')+' '+S.imp.ora);setTimeout(()=>{location.href=u},900)}
 function addChange(data,occhio,nota){const p=snap();S.cicli.push({id:uid(),data,occhio,nota});const d=parse(data);view=new Date(d.getFullYear(),d.getMonth(),1);commit('Cambio segnato: '+fmtL(data),p);
   if(occhio==='entrambi'){const k=calc();if(k.cur&&k.cur.data===data)runShortcut(addD(data,+S.imp.durata))}}
 $('bToday').onclick=()=>addChange(today(),'entrambi','');
