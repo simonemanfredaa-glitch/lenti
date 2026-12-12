@@ -143,9 +143,9 @@ footer{font-size:13px;color:var(--mut)}
 </style>
 <style>
 .sumc{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
-.sumtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sumtop span{font-size:14px;color:var(--mut)}.sumtop b{font:800 clamp(24px,7.5vw,30px) Outfit,sans-serif;white-space:nowrap}
+.sumtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sumtop span{font-size:14px;color:var(--mut)}.sumtop b{font:800 clamp(19px,5.6vw,22px) Outfit,sans-serif;white-space:nowrap}
 .sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.sum3 b{display:block;font:700 clamp(16px,4.8vw,19px) Outfit,sans-serif;white-space:nowrap}.sum3 small{font-size:12px;color:var(--mut)}
+.sum3 b{display:block;font:700 clamp(16px,4.8vw,19px) Outfit,sans-serif;white-space:nowrap}.sum3 small{font-size:12px;color:var(--mut)}.sum3>div:nth-child(2){text-align:center}.sum3>div:nth-child(3){text-align:right}
 .addw{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer;margin:10px 0}
 .navr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;margin-bottom:10px;font:inherit}
 .navr b{display:block;font-weight:600;font-size:16px}.navr small{font-size:12px;color:var(--mut)}.navr svg{color:var(--mut);flex:none}
@@ -357,7 +357,7 @@ function render(){
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
-const VER='12 dic · 10';
+const VER='12 dic · 11';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
