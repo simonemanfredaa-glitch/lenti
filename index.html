@@ -115,8 +115,10 @@ td.r,th.r{text-align:right;white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2 style="margin-bottom:12px">Storico cambi</h2>
-  <div id="hist"></div>
+  <details class="set" id="histBox" style="margin-top:0">
+    <summary><div><b style="font-weight:600">Storico cambi</b><div class="small mut" id="histSum"></div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+    <div id="hist"></div>
+  </details>
 </div></section>
 
 <style>
@@ -308,10 +310,12 @@ function render(){
     `<span class="mut">Servono almeno un acquisto e due cambi completi per calcolare la spesa reale.</span>`;
 
   const dm=Object.fromEntries(k.durs.map(d=>[d.id,d.g]));
-  $('hist').innerHTML=k.c.length?`<table class="stack"><thead><tr><th>Data</th><th>Lente</th><th class="r">Durata</th><th>Nota</th><th></th></tr></thead><tbody>${
-    [...k.c].reverse().map(x=>{const g=dm[x.id];const isCur=k.cur&&x.id===k.cur.id;
-      return `<tr><td>${esc(fmtL(x.data))}</td><td>${esc(EYE[x.occhio]||x.occhio)}</td><td class="r ${g>I.durata?'over':''}">${x.occhio!=='entrambi'?'—':g!=null?g+' gg':isCur?'in corso':''}</td><td>${esc(x.nota||'')}</td><td class="r"><button class="btn del" data-del="cicli:${esc(x.id)}">Elimina</button></td></tr>`}).join('')}</tbody></table>`:
-    `<div class="empty">Nessun cambio segnato. Usa «Le ho cambiate oggi», o il calendario accanto per un'altra data.</div>`;
+  const lastC=k.c[k.c.length-1];
+  $('histSum').textContent=k.c.length?`${k.c.length} ${k.c.length===1?'cambio':'cambi'} · ultimo ${fmtL(lastC.data)}`:'Nessun cambio segnato';
+  $('hist').innerHTML=k.c.length?[...k.c].reverse().map(x=>{const g=dm[x.id];const isCur=k.cur&&x.id===k.cur.id;
+      const v=x.occhio!=='entrambi'?'':g!=null?g+' gg':isCur?'in corso':'';
+      return `<div class="li" style="border-top:1px solid var(--line);border-bottom:0"><div><b>${esc(fmtL(x.data))}</b><small>${esc(EYE[x.occhio]||x.occhio)}${x.nota?' · '+esc(x.nota):''}</small></div><span class="amt ${g>I.durata?'over':''}">${esc(v)}</span><button class="x" data-del="cicli:${esc(x.id)}" aria-label="Elimina cambio">×</button></div>`}).join(''):
+    `<div class="empty" style="margin:0 14px 14px">Usa «Le ho cambiate oggi», o il calendario accanto per un'altra data.</div>`;
 
   const rows=[...S.acquisti.map(a=>({t:'acquisti',id:a.id,data:a.data,v:`${a.prod||'Lenti'} · ${a.conf} conf.`,d:`${a.conf*(a.coppie||I.coppie)} coppie`,p:(+a.prezzo||0)+(+a.sped||0)})),
     ...S.extra.map(a=>({t:'extra',id:a.id,data:a.data,v:a.voce,d:'',p:+a.prezzo||0}))].sort((a,b)=>b.data.localeCompare(a.data));
