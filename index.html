@@ -158,9 +158,7 @@ footer{font-size:13px;color:var(--mut)}
     <label class="f"><span>Repository dati</span><input id="gRepo" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label class="f"><span>Chiave (token)</span><input id="gTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
     <div class="f"><span id="gMsg" class="small">Salvo solo su questo telefono</span><button class="btn" type="button" id="gGo" style="min-height:38px;padding:4px 12px">Collega</button></div>
-    <label class="f"><span>Promemoria con Comandi Rapidi</span><input type="checkbox" id="kOn" style="width:24px;height:24px;max-width:none;background:none"></label>
-    <label class="f"><span>Nome del comando</span><input id="kName" autocomplete="off"></label>
-    <div class="f"><span class="small">Prova il comando</span><button class="btn" type="button" id="kTest" style="min-height:38px;padding:4px 12px">Prova</button></div>
+    <div class="f"><span class="small" id="calMsg">Calendario iPhone</span><a class="btn" id="calSub" href="webcal://simonemanfredaa-glitch.github.io/lenti/calendario.ics" style="min-height:38px;padding:8px 12px;text-decoration:none;font-size:15px">Iscriviti</a></div>
     <div class="f"><span class="small">Backup dei dati</span><button class="btn" type="button" id="bkCopy" style="min-height:38px;padding:4px 12px">Copia</button></div>
   </details>
   <footer><p id="saveSt"></p></footer>
@@ -347,6 +345,7 @@ async function push(){
     if(r.status===409||r.status===422){await pull().catch(()=>{});r=await fetch(api(),{method:'PUT',headers:hdr(),body:body(sha)})}
     if(!r.ok)throw new Error(r.status);
     sha=(await r.json()).content.sha;dirty=false;status('Sincronizzato con GitHub · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
+    pushIcs();
   }catch(e){dirty=true;status(navigator.onLine?'Sincronizzazione non riuscita ('+e.message+'): riprovo più tardi':'Offline: sincronizzo appena torna la rete')}
   finally{syncing=false}
 }
@@ -356,7 +355,7 @@ async function sync(){
     const r=await pull();
     if(r&&(r.agg||'')>(S.agg||'')&&!dirty){S=norm(r);try{localStorage.setItem(DATA_K,JSON.stringify(S))}catch(e){}render();status('Sincronizzato con GitHub')}
     else if(!r||dirty||(S.agg||'')>(r.agg||''))await push();
-    else status('Sincronizzato con GitHub');
+    else{status('Sincronizzato con GitHub');pushIcs()}
   }catch(e){status(String(e.message)==='401'?'Chiave non valida o scaduta':'Sincronizzazione non riuscita: riprovo più tardi')}
 }
 let pt=null;
@@ -376,9 +375,32 @@ function closeSh(){for(const x of document.querySelectorAll('.sbg'))x.classList.
 for(const x of document.querySelectorAll('.sbg'))x.addEventListener('click',e=>{if(e.target===x||e.target.closest('[data-close]'))closeSh()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSh()});
 
-function runShortcut(date){if(!cfg.shortcut)return;const u='shortcuts://run-shortcut?name='+encodeURIComponent(cfg.kname)+'&input=text&text='+encodeURIComponent(date.split('-').reverse().join('/')+' '+S.imp.ora);setTimeout(()=>{location.href=u},900)}
+function icsText(){
+  const k=calc(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lenti//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Lenti','REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H'];
+  if(k.cur){
+    const nx=addD(k.cur.data,+S.imp.durata),d=nx.replace(/-/g,''),[h,m]=S.imp.ora.split(':'),em=+h*60+ +m+15,end=pad(Math.floor(em/60)%24)+pad(em%60);
+    L.push('BEGIN:VEVENT','UID:lenti-'+k.cur.id+'@lenti','DTSTAMP:'+k.cur.data.replace(/-/g,'')+'T000000Z','DTSTART:'+d+'T'+h+m+'00','DTEND:'+d+'T'+end+'00','SUMMARY:Cambio lenti',
+      'DESCRIPTION:Coppia messa il '+fmtL(k.cur.data)+'. Quando le cambi tocca «Le ho cambiate oggi» nell\'app.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Cambio lenti','TRIGGER:PT0M','END:VALARM','END:VEVENT');
+  }
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
+}
+let icsBusy=false;
+async function pushIcs(){
+  if(!cfg.token||icsBusy)return;icsBusy=true;
+  const url=`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.appRepo||'lenti')}/contents/calendario.ics`;
+  try{
+    const txt=icsText();let csha=null;
+    const g=await fetch(url+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+    if(g.ok){const j=await g.json();csha=j.sha;if(b64d(j.content)===txt){$('calMsg').textContent='Calendario aggiornato';return}}
+    else if(g.status!==404)throw new Error(g.status);
+    const r=await fetch(url,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Aggiorna calendario lenti',content:b64e(txt),...(csha?{sha:csha}:{})})});
+    if(!r.ok)throw new Error(r.status);
+    $('calMsg').textContent='Calendario aggiornato';
+  }catch(e){$('calMsg').textContent=['403','404'].includes(String(e.message))?'La chiave non ha accesso al repository lenti':'Calendario non aggiornato, riprovo dopo'}
+  finally{icsBusy=false}
+}
 function addChange(data,occhio,nota){const p=snap();S.cicli.push({id:uid(),data,occhio,nota});const d=parse(data);view=new Date(d.getFullYear(),d.getMonth(),1);commit('Cambio segnato: '+fmtL(data),p);
-  if(occhio==='entrambi'){const k=calc();if(k.cur&&k.cur.data===data)runShortcut(addD(data,+S.imp.durata))}}
+}
 $('bToday').onclick=()=>addChange(today(),'entrambi','');
 $('bPick').onclick=()=>{$('cDate').value=today();$('cEye').value='entrambi';$('cNote').value='';openSh('shChg')};
 $('fChange').onsubmit=e=>{e.preventDefault();addChange($('cDate').value||today(),$('cEye').value,$('cNote').value.trim());closeSh()};
@@ -418,15 +440,12 @@ for(const[id,key]of[['sDur','durata'],['sTime','ora'],['sPairs','coppie']])$(id)
 
 try{const l=localStorage.getItem(DATA_K);if(l)S=norm(JSON.parse(l))}catch(e){}
 render();
-$('gOwner').value=cfg.owner;$('gRepo').value=cfg.repo;$('gTok').value=cfg.token?'••••••••':'';$('kOn').checked=!!cfg.shortcut;$('kName').value=cfg.kname;
+$('gOwner').value=cfg.owner;$('gRepo').value=cfg.repo;$('gTok').value=cfg.token?'••••••••':'';
 $('gMsg').textContent=cfg.token?'Collegata':'Non collegata';
 $('gGo').onclick=async()=>{cfg.owner=$('gOwner').value.trim();cfg.repo=$('gRepo').value.trim();const tk=$('gTok').value.trim();if(tk&&!tk.startsWith('••'))cfg.token=tk;saveCfg();
   if(!cfg.token){$('gMsg').textContent='Inserisci la chiave';return}
-  $('gMsg').textContent='Controllo…';try{const r=await pull();if(r&&!S.cicli.length&&!S.acquisti.length&&!S.extra.length){S=norm(r);localStorage.setItem(DATA_K,JSON.stringify(S));render()}else{dirty=true;await push()}$('gMsg').textContent='Collegata';$('gTok').value='••••••••';status('Sincronizzato con GitHub')}
+  $('gMsg').textContent='Controllo…';try{const r=await pull();if(r&&!S.cicli.length&&!S.acquisti.length&&!S.extra.length){S=norm(r);localStorage.setItem(DATA_K,JSON.stringify(S));render()}else{dirty=true;await push()}$('gMsg').textContent='Collegata';$('gTok').value='••••••••';status('Sincronizzato con GitHub');pushIcs()}
   catch(e){$('gMsg').textContent=String(e.message)==='401'?'Chiave non valida':String(e.message)==='404'?'Repository non trovato':'Errore '+e.message}};
-$('kOn').onchange=e=>{cfg.shortcut=e.target.checked;saveCfg()};
-$('kName').onchange=e=>{cfg.kname=e.target.value.trim()||'Promemoria lenti';saveCfg()};
-$('kTest').onclick=()=>{const k=calc();const nx=k.cur?addD(k.cur.data,+S.imp.durata):addD(today(),+S.imp.durata);const o=cfg.shortcut;cfg.shortcut=true;runShortcut(nx);cfg.shortcut=o};
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiato: incollalo in una nota')}catch(e){toast('Copia non riuscita')}};
 addEventListener('online',()=>{if(dirty)push()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();sync()}});
