@@ -199,6 +199,11 @@ footer{font-size:13px;color:var(--mut)}
     <label class="f"><span>Ora dell'avviso</span><input type="time" id="sTime"></label>
     <label class="f"><span>Coppie per confezione</span><select id="sPairs"></select></label>
   </div>
+  <div class="glab">Notifiche</div>
+  <div class="fl">
+    <div class="f"><span class="small" id="nMsg">Avviso il giorno del cambio, verso le 9</span><button class="btn" type="button" id="nOn" style="min-height:38px;padding:4px 12px">Attiva</button></div>
+    <div class="f"><span class="small">Manda una notifica di prova</span><button class="btn" type="button" id="nTest" style="min-height:38px;padding:4px 12px">Prova</button></div>
+  </div>
   <div class="glab">Calendario iPhone</div>
   <div class="fl">
     <div class="f"><span class="small" id="calMsg">Evento «Cambio lenti»</span><a class="btn" id="calSub" href="webcal://simonemanfredaa-glitch.github.io/lenti/calendario.ics" style="min-height:38px;padding:8px 12px;text-decoration:none;font-size:15px">Iscriviti</a></div>
@@ -358,7 +363,8 @@ function render(){
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
-const VER='12 dic · 13';
+const VER='12 dic · 14';
+const VAPID='BDNXDpA7mxz93FvBrrYqaOojGlAB9kgwLpy6RYJpBk1xhGUM3agFMyV7iF5mELIKuWPPuHIoSHRBYXukCttuDfQ';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
@@ -489,6 +495,29 @@ $('gGo').onclick=async()=>{cfg.owner=$('gOwner').value.trim();cfg.repo=$('gRepo'
   $('gMsg').textContent='Controllo…';try{const r=await pull();if(r&&!S.cicli.length&&!S.acquisti.length&&!S.extra.length){S=norm(r);localStorage.setItem(DATA_K,JSON.stringify(S));render()}else{dirty=true;await push()}$('gMsg').textContent='Collegata';$('gTok').value='••••••••';status('Sincronizzato con GitHub');pushIcs()}
   catch(e){$('gMsg').textContent=String(e.message)==='401'?'Chiave non valida':String(e.message)==='404'?'Repository non trovato':'Errore '+e.message}};
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiato: incollalo in una nota')}catch(e){toast('Copia non riuscita')}};
+async function putFile(path,obj,msg){
+  const url=`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+  let fsha=null;const g=await fetch(url+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});if(g.ok)fsha=(await g.json()).sha;else if(g.status!==404)throw new Error(g.status);
+  const r=await fetch(url,{method:'PUT',headers:hdr(),body:JSON.stringify({message:msg,content:b64e(JSON.stringify(obj,null,1)),...(fsha?{sha:fsha}:{})})});
+  if(!r.ok)throw new Error(r.status);
+}
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function enablePush(){
+  const m=t=>$('nMsg').textContent=t;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){m('Apri l\'app dall\'icona sulla schermata Home');return false}
+  if(!cfg.token){m('Collega prima GitHub qui sotto');return false}
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){m('Permesso negato: Impostazioni iPhone › Notifiche › Lenti');return false}
+  m('Attivo…');
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+  await putFile('push/abbonamento.json',sub.toJSON(),'Attiva notifiche');
+  cfg.push=true;saveCfg();m('Notifiche attive');$('nOn').textContent='Riattiva';return true;
+}
+$('nOn').onclick=()=>enablePush().catch(e=>$('nMsg').textContent='Non riuscito ('+e.message+')');
+$('nTest').onclick=async()=>{try{if(!cfg.push&&!(await enablePush()))return;await putFile('push/prova.json',{richiesta:new Date().toISOString()},'Prova notifica');$('nMsg').textContent='Prova inviata: arriva entro 1–2 minuti'}catch(e){$('nMsg').textContent='Prova non riuscita ('+e.message+')'}};
+if(cfg.push){$('nMsg').textContent='Notifiche attive';$('nOn').textContent='Riattiva'}
 addEventListener('online',()=>{if(dirty)push()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();sync()}});
 sync();
