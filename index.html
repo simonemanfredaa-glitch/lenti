@@ -87,7 +87,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .boxes{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 8px}
 .box{display:flex;gap:6px;padding:7px;border-radius:20px;background:var(--pale)}
 .caps{display:contents}.caps i{width:42px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(10,111,140,.25)}
-.caps i.used{background:transparent;box-shadow:none;border:1.5px dashed rgba(10,111,140,.35)}.caps i.cur{background:var(--sea);box-shadow:none}
+.caps i{background:light-dark(#fff,#e6f3f6)}.caps i.used{background:transparent;box-shadow:none;border:1.5px dashed light-dark(rgba(10,111,140,.35),rgba(207,234,241,.4))}.caps i.cur{background:light-dark(#0a6f8c,#7fcbdc);box-shadow:none}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .kpi{background:var(--card);border-radius:12px;padding:10px 12px}
 .kpi .num{font-size:clamp(18px,5vw,22px);font-weight:700;line-height:1.15;white-space:nowrap}
@@ -115,10 +115,6 @@ td.r,th.r{text-align:right;white-space:nowrap}
 @media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="rowh"><div><h2>Storico cambi</h2><div class="small mut" id="histSum"></div></div><button class="tog" id="bHist" aria-expanded="false" aria-label="Mostra o nascondi lo storico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-  <div class="list" id="hist" hidden></div>
-</div></section>
 
 <style>
 .tog{width:44px;height:44px;border:0;border-radius:22px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.tog svg{transition:transform .2s}.tog[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -145,14 +141,21 @@ input::-webkit-date-and-time-value{text-align:right;margin:0;padding:0;line-heig
 input::-webkit-datetime-edit{padding:0}
 footer{font-size:13px;color:var(--mut)}
 </style>
+<style>
+.sumc{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+.sumtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sumtop span{font-size:14px;color:var(--mut)}.sumtop b{font:800 clamp(24px,7.5vw,30px) Outfit,sans-serif;white-space:nowrap}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.sum3 b{display:block;font:700 clamp(16px,4.8vw,19px) Outfit,sans-serif;white-space:nowrap}.sum3 small{font-size:12px;color:var(--mut)}
+.addw{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer;margin:10px 0}
+.navr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;margin-bottom:10px;font:inherit}
+.navr b{display:block;font-weight:600;font-size:16px}.navr small{font-size:12px;color:var(--mut)}.navr svg{color:var(--mut);flex:none}
+</style>
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="rowh"><h2>Acquisti e spese</h2><button class="add" id="bAdd">+ Aggiungi</button></div>
-  <div id="buys"></div>
-</div></section>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Quanto spendi davvero</h2>
-  <div class="kpis" id="kpis"></div>
-  <p class="cmp" id="cmp"></p>
+  <h2 style="margin-bottom:12px">Riepilogo</h2>
+  <div class="sumc"><div class="sumtop"><span>Durata media di una coppia</span><b id="avgD">–</b></div><div class="sum3" id="kpis"></div></div>
+  <button class="addw" id="bAdd">+ Aggiungi una spesa</button>
+  <button class="navr" id="bHist"><div><b>Storico cambi</b><small id="histSum"></small></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="navr" id="bBuys"><div><b>Acquisti e spese</b><small id="buysSum"></small></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <footer><p id="saveSt"></p></footer>
 </div></section>
 
@@ -162,7 +165,8 @@ footer{font-size:13px;color:var(--mut)}
 .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 20px max(22px,env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}
 .glab{font-size:12px;font-weight:600;color:var(--mut);margin:4px 4px -8px}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.grab::before{content:'';position:absolute;inset:-16px -60px}
+.grab{position:relative;touch-action:none;width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h3{margin:0;font:700 20px Outfit,sans-serif}
 .cancel{background:none;border:0;color:var(--mut);font-size:15px;min-height:40px;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--card)}
@@ -173,6 +177,18 @@ footer{font-size:13px;color:var(--mut)}
 .sum{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .sheet .go{min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
 </style>
+<div class="sbg" id="shHist"><div class="sheet" role="dialog" aria-label="Storico cambi">
+  <span class="grab"></span>
+  <div class="sh"><h3>Storico cambi</h3><button type="button" class="cancel" data-close style="color:var(--ink);font-weight:600">Fine</button></div>
+  <div class="list" id="hist"></div>
+  <p class="small mut" id="histNote" style="margin:0"></p>
+</div></div>
+<div class="sbg" id="shBuys"><div class="sheet" role="dialog" aria-label="Acquisti e spese">
+  <span class="grab"></span>
+  <div class="sh"><h3>Acquisti e spese</h3><button type="button" class="cancel" data-close style="color:var(--ink);font-weight:600">Fine</button></div>
+  <div id="buys"></div>
+  <p class="small mut" id="cmp" style="margin:0"></p>
+</div></div>
 <div class="sbg" id="shSet"><div class="sheet" role="dialog" aria-label="Impostazioni">
   <span class="grab"></span>
   <div class="sh"><h3>Impostazioni</h3><button type="button" class="cancel" data-close style="color:var(--ink);font-weight:600">Fine</button></div>
@@ -245,7 +261,7 @@ const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const EYE={entrambi:'Entrambe',dx:'Destra',sx:'Sinistra'};
 let S={cicli:[],acquisti:[],extra:[],imp:{durata:14,ora:'09:40',coppie:3}};
-let undo=null,showAll=false,kind='Lenti',qty=1,sha=null,dirty=false,syncing=false;
+let undo=null,kind='Lenti',qty=1,sha=null,dirty=false,syncing=false;
 let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
 
 function norm(d){d=d||{};return{cicli:d.cicli||[],acquisti:d.acquisti||[],extra:d.extra||[],imp:Object.assign({durata:14,ora:'09:40',coppie:3},d.imp||{}),agg:d.agg||''}}
@@ -321,12 +337,10 @@ function render(){
     $('stockS').textContent=chiuse===0?'Nessuna coppia nuova: è ora di riordinare':`${chiuse} ${chiuse===1?'coppia nuova':'coppie nuove'} · ti bastano fino al ${fino} circa`}
   else $('stockS').textContent='';
 
-  const perDay=k.cpp&&k.span?(k.cpp/(k.avg||I.durata))+k.extraSpend/k.span:null;
-  const kp=[[k.avg?k.avg.toLocaleString('it-IT',{maximumFractionDigits:1})+' gg':'–','durata media'],[perDay!=null?eur(perDay):'–','al giorno'],[perDay!=null?eur(perDay*365):'–',"all'anno"]];
-  $('kpis').innerHTML=kp.map(([v,l])=>`<div class="kpi"><div class="num">${esc(v)}</div><div>${esc(l)}</div></div>`).join('');
-  $('cmp').innerHTML=k.cpp&&k.avg?`Costo per coppia ${eur(k.cpp)}. Cambiandole ogni ${I.durata} giorni spenderesti <b>${eur(k.cpp*365/I.durata)}</b> l'anno di sole lenti; al tuo ritmo <b>${eur(k.cpp*365/k.avg)}</b>. Totale speso finora: ${eur(k.lensSpend+k.extraSpend)}.<br><span class="mut">Ultime coppie: ${k.durs.slice(-6).map(d=>d.g+' gg').join(' · ')}</span>`:
-    `<span class="mut">Servono almeno un acquisto e due cambi completi per calcolare la spesa reale.</span>`;
-
+  const perDay=k.cpp&&k.span?(k.cpp/(k.avg||I.durata))+k.extraSpend/k.span:null,spent=k.lensSpend+k.extraSpend;
+  $('avgD').textContent=k.avg?Math.round(k.avg)+' giorni':'–';
+  $('kpis').innerHTML=[[perDay!=null?eur(perDay):'–','al giorno'],[perDay!=null?eur(perDay*365).replace(/,\d\d/,''):'–',"all'anno"],[spent?eur(spent):'–','speso finora']].map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
+  $('cmp').innerHTML=k.cpp&&k.avg?`Costo per coppia ${esc(eur(k.cpp))}. Cambiandole ogni ${I.durata} giorni spenderesti ${esc(eur(k.cpp*365/I.durata))} l'anno di sole lenti; al tuo ritmo ${esc(eur(k.cpp*365/k.avg))}.`:'';
   const dm=Object.fromEntries(k.durs.map(d=>[d.id,d.g]));
   const lastC=k.c[k.c.length-1];
   $('histSum').textContent=k.c.length?`${k.c.length} ${k.c.length===1?'cambio':'cambi'} · ultimo ${fmtL(lastC.data)}`:'Nessun cambio segnato';
@@ -334,17 +348,16 @@ function render(){
       const v=x.occhio!=='entrambi'?'':g!=null?g+' gg':isCur?'in corso':'';
       return `<div class="li"><div><b>${esc(fmtL(x.data))}</b><small>${esc(EYE[x.occhio]||x.occhio)}${x.nota?' · '+esc(x.nota):''}</small></div><span class="amt ${g>I.durata?'over':''}">${esc(v)}</span><button class="x" data-del="cicli:${esc(x.id)}" aria-label="Elimina cambio">×</button></div>`}).join(''):
     `<div class="empty">Usa «Le ho cambiate oggi», o il calendario accanto per un'altra data.</div>`;
-
+  $('histNote').textContent=k.durs.length?'Durata delle ultime coppie: '+k.durs.slice(-6).map(d=>d.g+' gg').join(' · '):'';
   const rows=[...S.acquisti.map(a=>({t:'acquisti',id:a.id,data:a.data,v:`${a.prod||'Lenti'} · ${a.conf} conf.`,d:`${a.conf*(a.coppie||I.coppie)} coppie`,p:(+a.prezzo||0)+(+a.sped||0)})),
     ...S.extra.map(a=>({t:'extra',id:a.id,data:a.data,v:a.voce,d:'',p:+a.prezzo||0}))].sort((a,b)=>b.data.localeCompare(a.data));
-  const shown=showAll?rows:rows.slice(0,3);
-  $('buys').innerHTML=rows.length?`<div class="list">${shown.map(r=>`<div class="li"><div><b>${esc(r.v)}</b><small>${esc(fmtL(r.data))}${r.d?' · '+esc(r.d):''}</small></div><span class="amt">${esc(eur(r.p))}</span><button class="x" data-del="${r.t}:${esc(r.id)}" aria-label="Elimina">×</button></div>`).join('')}</div>${rows.length>3?`<button class="more" id="bMore">${showAll?'Mostra meno':'Mostra tutte ('+rows.length+')'}</button>`:''}`:
-    `<div class="empty">Ancora nessuna spesa. Tocca «+ Aggiungi».</div>`;
-  if($('bMore'))$('bMore').onclick=()=>{showAll=!showAll;render()};
+  $('buysSum').textContent=rows.length?`${rows.length} ${rows.length===1?'voce':'voci'} · ultima ${fmtL(rows[0].data)}`:'Nessuna spesa registrata';
+  $('buys').innerHTML=rows.length?`<div class="list">${rows.map(r=>`<div class="li"><div><b>${esc(r.v)}</b><small>${esc(fmtL(r.data))}${r.d?' · '+esc(r.d):''}</small></div><span class="amt">${esc(eur(r.p))}</span><button class="x" data-del="${r.t}:${esc(r.id)}" aria-label="Elimina">×</button></div>`).join('')}</div>`:
+    `<div class="empty">Ancora nessuna spesa. Tocca «+ Aggiungi una spesa».</div>`;
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
-const VER='12 dic · 8';
+const VER='12 dic · 10';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
@@ -392,7 +405,7 @@ function commit(msg,prev){render();save();if(msg)toast(msg,prev)}
 $('tUndo').onclick=()=>{if(undo){S=undo;undo=null;$('toast').classList.remove('on');render();save()}};
 const snap=()=>JSON.parse(JSON.stringify(S));
 
-function openSh(id){$(id).classList.add('on');document.body.style.overflow='hidden'}
+function openSh(id){for(const x of document.querySelectorAll('.sbg'))x.classList.remove('on');$(id).classList.add('on');document.body.style.overflow='hidden'}
 function closeSh(){for(const x of document.querySelectorAll('.sbg'))x.classList.remove('on');document.body.style.overflow=''}
 for(const x of document.querySelectorAll('.sbg'))x.addEventListener('click',e=>{if(e.target===x||e.target.closest('[data-close]'))closeSh()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSh()});
@@ -442,7 +455,11 @@ function setKind(k){kind=k;for(const b of $('seg').children)b.setAttribute('aria
   $('priceL').textContent=k==='Lenti'?'Prezzo a confezione €':'Prezzo €';bSum()}
 $('seg').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
 $('bSet').onclick=()=>openSh('shSet');
-$('bHist').onclick=()=>{const h=$('hist'),o=h.hidden;h.hidden=!o;$('bHist').setAttribute('aria-expanded',String(o))};
+$('bHist').onclick=()=>openSh('shHist');$('bBuys').onclick=()=>openSh('shBuys');
+for(const sh of document.querySelectorAll('.sheet')){let y0=null,dy=0;
+  sh.addEventListener('touchstart',e=>{if(sh.scrollTop>2&&!e.target.closest('.grab,.sh'))return;if(e.target.closest('input,select,textarea'))return;y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
+  sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.style.transition='transform .2s ease';if(dy>90){sh.style.transform='translateY(100%)';setTimeout(()=>{closeSh();sh.style.transition='';sh.style.transform=''},180)}else sh.style.transform=''});}
 $('bAdd').onclick=()=>{
   const ps=prods();$('bProdSel').innerHTML=ps.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__new">Un altro modello…</option>';
   qty=1;$('qVal').textContent='1';$('bPrice').value='';$('bShip').value='';$('bProd').value='';$('bDate').value=today();setKind('Lenti');openSh('shBuy')};
