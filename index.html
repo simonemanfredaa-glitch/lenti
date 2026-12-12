@@ -41,7 +41,8 @@ label{font-size:13px;color:var(--mut);display:grid;gap:4px}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .hero .wrap{display:grid;gap:14px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.top h1{margin:0;font-size:24px;font-weight:800;line-height:1.05}
+.gear{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.top{align-items:center}.top h1{margin:0;font-size:24px;font-weight:800;line-height:1.05}
 .day{font-family:Outfit,sans-serif;font-size:clamp(40px,11vw,52px);font-weight:800;line-height:1}
 .calc{background:rgba(255,255,255,.1);border-radius:16px;padding:10px;display:grid;gap:6px}
 .mhead{display:flex;justify-content:space-between;align-items:center}
@@ -62,15 +63,15 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .icb{width:52px;min-height:52px;border:2px solid rgba(255,255,255,.7);border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
 </style>
 <section class="band hero"><div class="wrap">
-  <div class="top"><h1>Diario lenti</h1><span class="small" id="todayL" style="opacity:.85"></span></div>
+  <div class="top"><h1>Diario lenti</h1><div style="display:flex;align-items:center;gap:10px"><span class="small" id="todayL" style="opacity:.85"></span><button class="gear" id="bSet" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
   <div class="day" id="dayN">Nessun ciclo</div>
+  <div class="next"><div><div class="small" style="opacity:.8">Prossimo cambio</div><div class="num" id="nxtD">Segna il primo cambio</div></div><span class="small" id="nxtS" style="opacity:.85;text-align:right"></span></div>
   <div class="calc">
     <div class="mhead"><button class="nav" id="mPrev" aria-label="Mese precedente">‹</button><b id="mName"></b><button class="nav" id="mNext" aria-label="Mese successivo">›</button></div>
     <div class="wk"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
     <div class="cal" id="cal"></div>
     <div class="leg"><span><i style="background:#fff"></i>con questa coppia</span><span><i style="border:2px solid var(--acc)"></i>oggi</span><span><i style="background:var(--acc)"></i>cambio</span><span><i style="background:rgba(255,255,255,.3)"></i>coppie passate</span><span><i style="background:rgba(255,90,54,.7)"></i>oltre la durata</span></div>
   </div>
-  <div class="next"><div><div class="small" style="opacity:.8">Prossimo cambio</div><div class="num" id="nxtD">Segna il primo cambio</div></div><span class="small" id="nxtS" style="opacity:.85;text-align:right"></span></div>
   <div class="acts">
     <button class="btn pri" id="bToday">Le ho cambiate oggi</button>
     <button class="icb" id="bPick" aria-label="Segna un cambio in un'altra data"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
@@ -148,21 +149,6 @@ footer{font-size:13px;color:var(--mut)}
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="rowh"><h2>Acquisti e spese</h2><button class="add" id="bAdd">+ Aggiungi</button></div>
   <div id="buys"></div>
-  <details class="set" id="setBox">
-    <summary><div><b style="font-weight:600">Impostazioni</b><div class="small mut" id="setSum"></div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
-    <label class="f"><span>Durata consigliata</span><select id="sDur"></select></label>
-    <label class="f"><span>Ora dell'avviso</span><input type="time" id="sTime"></label>
-    <label class="f"><span>Coppie per confezione</span><select id="sPairs"></select></label>
-  </details>
-  <details class="set" id="syncBox">
-    <summary><div><b style="font-weight:600">Sincronizzazione e promemoria</b><div class="small mut" id="syncSum">Non collegata</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
-    <label class="f"><span>Utente GitHub</span><input id="gOwner" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="f"><span>Repository dati</span><input id="gRepo" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="f"><span>Chiave (token)</span><input id="gTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    <div class="f"><span id="gMsg" class="small">Salvo solo su questo telefono</span><button class="btn" type="button" id="gGo" style="min-height:38px;padding:4px 12px">Collega</button></div>
-    <div class="f"><span class="small" id="calMsg">Calendario iPhone</span><a class="btn" id="calSub" href="webcal://simonemanfredaa-glitch.github.io/lenti/calendario.ics" style="min-height:38px;padding:8px 12px;text-decoration:none;font-size:15px">Iscriviti</a></div>
-    <div class="f"><span class="small">Backup dei dati</span><button class="btn" type="button" id="bkCopy" style="min-height:38px;padding:4px 12px">Copia</button></div>
-  </details>
   <footer><p id="saveSt"></p></footer>
 </div></section>
 
@@ -171,6 +157,7 @@ footer{font-size:13px;color:var(--mut)}
 .sbg.on{display:flex}
 .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 20px max(22px,env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}
+.glab{font-size:12px;font-weight:600;color:var(--mut);margin:4px 4px -8px}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h3{margin:0;font:700 20px Outfit,sans-serif}
 .cancel{background:none;border:0;color:var(--mut);font-size:15px;min-height:40px;cursor:pointer}
@@ -182,6 +169,32 @@ footer{font-size:13px;color:var(--mut)}
 .sum{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .sheet .go{min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
 </style>
+<div class="sbg" id="shSet"><div class="sheet" role="dialog" aria-label="Impostazioni">
+  <span class="grab"></span>
+  <div class="sh"><h3>Impostazioni</h3><button type="button" class="cancel" data-close style="color:var(--ink);font-weight:600">Fine</button></div>
+  <div class="glab">Lenti</div>
+  <div class="fl">
+    <label class="f"><span>Durata consigliata</span><select id="sDur"></select></label>
+    <label class="f"><span>Ora dell'avviso</span><input type="time" id="sTime"></label>
+    <label class="f"><span>Coppie per confezione</span><select id="sPairs"></select></label>
+  </div>
+  <div class="glab">Calendario iPhone</div>
+  <div class="fl">
+    <div class="f"><span class="small" id="calMsg">Evento «Cambio lenti»</span><a class="btn" id="calSub" href="webcal://simonemanfredaa-glitch.github.io/lenti/calendario.ics" style="min-height:38px;padding:8px 12px;text-decoration:none;font-size:15px">Iscriviti</a></div>
+  </div>
+  <div class="glab">Sincronizzazione GitHub <span id="syncSum" style="text-transform:none;font-weight:400"></span></div>
+  <div class="fl">
+    <label class="f"><span>Utente GitHub</span><input id="gOwner" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="f"><span>Repository dati</span><input id="gRepo" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="f"><span>Chiave (token)</span><input id="gTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <div class="f"><span id="gMsg" class="small">Non collegata</span><button class="btn" type="button" id="gGo" style="min-height:38px;padding:4px 12px">Collega</button></div>
+  </div>
+  <div class="glab">Backup</div>
+  <div class="fl">
+    <div class="f"><span class="small">Copia tutti i dati</span><button class="btn" type="button" id="bkCopy" style="min-height:38px;padding:4px 12px">Copia</button></div>
+  </div>
+  <p class="small mut" id="verL" style="margin:0;text-align:center"></p>
+</div></div>
 <div class="sbg" id="shBuy"><form class="sheet" id="fBuy" novalidate role="dialog" aria-label="Nuova spesa">
   <span class="grab"></span>
   <div class="sh"><h3>Nuova spesa</h3><button type="button" class="cancel" data-close>Annulla</button></div>
@@ -323,10 +336,10 @@ function render(){
   $('buys').innerHTML=rows.length?`<div class="list">${shown.map(r=>`<div class="li"><div><b>${esc(r.v)}</b><small>${esc(fmtL(r.data))}${r.d?' · '+esc(r.d):''}</small></div><span class="amt">${esc(eur(r.p))}</span><button class="x" data-del="${r.t}:${esc(r.id)}" aria-label="Elimina">×</button></div>`).join('')}</div>${rows.length>3?`<button class="more" id="bMore">${showAll?'Mostra meno':'Mostra tutte ('+rows.length+')'}</button>`:''}`:
     `<div class="empty">Ancora nessuna spesa. Tocca «+ Aggiungi».</div>`;
   if($('bMore'))$('bMore').onclick=()=>{showAll=!showAll;render()};
-  $('setSum').textContent=`${I.durata} giorni · avviso ${I.ora} · ${I.coppie} coppie`;
   $('sDur').value=String(I.durata);$('sTime').value=I.ora;$('sPairs').value=String(I.coppie);
 }
 
+const VER='12 dic · 4';
 const CFG_K='lenti-cfg',DATA_K='lenti-v1';
 let cfg={owner:'simonemanfredaa-glitch',repo:'lenti-dati',token:'',shortcut:false,kname:'Promemoria lenti'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_K)||'{}'))}catch(e){}
@@ -334,7 +347,7 @@ const saveCfg=()=>{try{localStorage.setItem(CFG_K,JSON.stringify(cfg))}catch(e){
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t.replace(/\n/g,''))));
 const api=()=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/lenti.json`;
 const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'});
-function status(m){$('saveSt').textContent=m;$('syncSum').textContent=cfg.token?m:'Non collegata · dati solo su questo telefono'}
+function status(m){$('saveSt').textContent=m;$('syncSum').textContent=cfg.token?'· collegata':'· non collegata'}
 async function pull(){
   const r=await fetch(api()+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
   if(r.status===404){sha=null;return null}
@@ -423,6 +436,7 @@ function setKind(k){kind=k;for(const b of $('seg').children)b.setAttribute('aria
   const none=!prods().length;$('prodSelRow').hidden=k!=='Lenti'||none;$('newProdRow').hidden=k!=='Lenti'||(!none&&$('bProdSel').value!=='__new');$('newProdL').textContent=none?'Modello lenti':'Nome nuovo modello';
   $('priceL').textContent=k==='Lenti'?'Prezzo a confezione €':'Prezzo €';bSum()}
 $('seg').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
+$('bSet').onclick=()=>openSh('shSet');
 $('bAdd').onclick=()=>{
   const ps=prods();$('bProdSel').innerHTML=ps.map(p=>`<option>${esc(p)}</option>`).join('')+'<option value="__new">Un altro modello…</option>';
   qty=1;$('qVal').textContent='1';$('bPrice').value='';$('bShip').value='';$('bProd').value='';$('bDate').value=today();setKind('Lenti');openSh('shBuy')};
@@ -454,7 +468,11 @@ $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.strin
 addEventListener('online',()=>{if(dirty)push()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();sync()}});
 sync();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('verL').textContent='Versione '+VER;
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()});
+}
 }
 </script>
 </body>
